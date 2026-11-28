@@ -1,19 +1,33 @@
-"""report.md -> report.tex (xelatex), used to render report/report.pdf. Usage: python report/tools/report2tex.py report/report.md <out.tex> report; then xelatex twice. Needs Times New Roman (ttf-mscorefonts-installer on Linux)."""
+"""report.md -> report.tex (xelatex), used to render report/report.pdf.
+
+Usage: python report/tools/report2tex.py report/report.md <out.tex> <absolute path of report/>; then xelatex twice.
+Needs Times New Roman (ttf-mscorefonts-installer on Linux).
+
+Conventions of report.md read here: a figure is an image line followed by a paragraph "*Figure N. ...*"; a table is
+a paragraph "*Table N. ...*", the table, and optionally a paragraph "*Note. ...*". Figure widths come from
+report/figs/widths.json, written by scripts/make_report_figs.py, so that the type in every figure prints at one size.
+"""
+import json
 import re
 import sys
+from pathlib import Path
 
 src, dst, rdir = sys.argv[1], sys.argv[2], sys.argv[3].replace('\\', '/').rstrip('/') + '/'
 lines = open(src, encoding='utf-8').read().split('\n')
 
-WIDTH = {'story_schematic': 0.78, 'split_map': 0.45, 'method_flow': 1.0, 'height_example': 0.95,
-         'round2_scatter': 0.95, 'rq2_maps_250m': 0.85, 'rq2_when_transit_income': 0.8,
-         'rq3_time_to_detection': 0.58, 'street_map': 0.62}
+WIDTH = json.loads((Path(src).parent / 'figs' / 'widths.json').read_text())
 
 
 def esc(s):
     for a, b in [('&', r'\&'), ('%', r'\%'), ('#', r'\#'), ('_', r'\_')]:
         s = s.replace(a, b)
     return s
+
+
+def caption(text):
+    """'Table 3. Results ...' -> the label in bold, then the text."""
+    m = re.match(r'((?:Table|Figure) \d+\.|Note\.)\s*(.*)', text, re.S)
+    return (r'\textbf{' + m.group(1) + '} ' + inline(m.group(2))) if m else inline(text)
 
 
 def inline(s):
@@ -87,7 +101,28 @@ while i < len(blocks):
             i += 1
             cap = ' '.join(blocks[i]).strip('*')
         out.append(r'\begin{figure}[!htbp]\centering\includegraphics[width=' + str(WIDTH.get(key, 0.9))
-                   + r'\linewidth]{' + path + r'}\par\vspace{4pt}{\small ' + inline(cap) + r'\par}\end{figure}')
+                   + r'\linewidth]{' + path + r'}\par\vspace{5pt}\begin{minipage}{\linewidth}\small '
+                   + caption(cap) + r'\end{minipage}\end{figure}')
+    elif first.startswith('*Table'):
+        # a table with its title above and, if the next paragraph is a note, the note below; kept together as a float
+        cap = ' '.join(b).strip('*')
+        i += 1
+        rows = [[c.strip() for c in r.strip().strip('|').split('|')] for r in blocks[i]]
+        rows = [r for r in rows if not set(''.join(r)) <= set('-: ')]
+        n = len(rows[0])
+        # column widths follow the longest entry of each column (within limits), so wide text gets room
+        need = [min(34, max(7, max(len(r[k]) for r in rows))) for k in range(n)]
+        spec = '@{}' + ''.join(r'>{\raggedright\arraybackslash\hsize=' + f'{need[k] * n / sum(need):.3f}' + r'\hsize}X'
+                               for k in range(n)) + '@{}'
+        note = ''
+        if i + 1 < len(blocks) and blocks[i + 1][0].startswith('*Note.'):
+            i += 1
+            note = r'\par\vspace{3pt}\begin{minipage}{\linewidth}\footnotesize ' + caption(' '.join(blocks[i]).strip('*')) + r'\end{minipage}'
+        out.append(r'\begin{table}[!htbp]\begin{minipage}{\linewidth}\small ' + caption(cap) + r'\end{minipage}\par\vspace{4pt}'
+                   + r'{\small\begin{tabularx}{\linewidth}{' + spec + r'}\toprule' + '\n'
+                   + '\n'.join(' & '.join(inline(x) for x in r) + r' \\' + (r' \midrule' if k == 0 else '')
+                               for k, r in enumerate(rows))
+                   + '\n' + r'\bottomrule\end{tabularx}}' + note + r'\end{table}')
     elif first.startswith('|'):
         rows = [[c.strip() for c in r.strip().strip('|').split('|')] for r in b]
         rows = [r for r in rows if not set(''.join(r)) <= set('-: ')]

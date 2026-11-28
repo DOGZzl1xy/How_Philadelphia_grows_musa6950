@@ -1,0 +1,11 @@
+{
+ "story_schematic": 0.72,
+ "split_map": 0.5,
+ "method_flow": 1.0,
+ "height_example": 1.0,
+ "round2_scatter": 0.45,
+ "rq2_maps_250m": 1.0,
+ "rq2_when_transit_income": 0.95,
+ "rq3_time_to_detection": 0.6,
+ "street_map": 0.6
+}
