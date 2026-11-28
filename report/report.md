@@ -6,7 +6,7 @@
 
 ## Abstract
 
-Philadelphia grows one lot at a time. New rowhouses fill vacant lots, and existing houses gain an additional storey,
+Philadelphia grows one lot at a time. New rowhouses fill vacant lots, and existing houses gain an additional story,
 a change known locally as a pop-up. The city has no record of where and when this growth occurs, because building
 permits describe intentions and not outcomes. Airborne LiDAR measures building height accurately but is flown only
 every three to four years, whereas aerial imagery is acquired every spring but contains no height. This study uses
@@ -31,9 +31,9 @@ imagery, building permits, Philadelphia
 Adding homes within the existing city is among the most sustainable ways for a region to grow. Infill and vertical
 additions reuse existing streets, transit and utilities, avoid the development of greenfield land, and place residents
 where travel and energy use per person are lowest. In Philadelphia this growth is incremental and is often described
-as gentle densification. Rowhouses are built on vacant lots, and two-storey rowhouses are raised to three or four
-storeys. These vertical additions, known locally as pop-ups, are sufficiently contested that City Council has
-restricted them in parts of the city, including the Brewerytown and Sharswood neighbourhoods [1].
+as gentle densification. Rowhouses are built on vacant lots, and two-story rowhouses are raised to three or four
+stories. These vertical additions, known locally as pop-ups, are sufficiently contested that City Council has
+restricted them in parts of the city, including the Brewerytown and Sharswood neighborhoods [1].
 
 No record shows where and when the built fabric actually grows. A building permit records an application and not a
 structure. Many permitted projects are never built, and some construction proceeds without a permit.
@@ -54,9 +54,9 @@ Detecting change is more difficult than estimating height. Building change detec
 on the LEVIR-CD and WHU-CD benchmarks [4], in which changes are frequent and accuracy is scored per pixel. Their
 scores fall to about 81% when changes are sparse [5] and to 69% in cities not seen during training [6]. Philadelphia
 presents the more difficult conditions. During the test period about 0.2% of units grew, and a pop-up raises an
-existing roof by a single storey.
+existing roof by a single story.
 
-Street-level imagery offers a third view. Photographs taken from vehicles show every storey of a house front, but
+Street-level imagery offers a third view. Photographs taken from vehicles show every story of a house front, but
 they cover only the streets that were driven and are repeated only every few years [7]. This study uses them to
 search for the vertical additions that cannot be seen from above.
 
@@ -67,7 +67,7 @@ The study addresses three research questions.
   enough to date construction between flights. Reliability is defined as a correlation of at least 0.8 with LiDAR
   counts per 250 m cell.
 - RQ2 asks how much, when and where Philadelphia densified between 2018 and 2025, and how this growth relates to rail
-  access and to neighbourhood income.
+  access and to neighborhood income.
 - RQ3 asks what share of building permits results in visible construction, after how long, and what share of visible
   construction has no matching permit.
 
@@ -77,9 +77,9 @@ The study addresses three research questions.
 
 The study area comprises the residential and low- to medium-density mixed-use zoning districts of Philadelphia. It
 covers 152.5 km² and contains 526,928 building units in 46 ZIP codes. Rowhouse districts account for 100.0 km²,
-detached-house districts for 28.2 km² and mixed-use districts for 24.3 km². The high-density centre and the
-industrial and special-purpose districts are excluded. Cells of 250 m dominated by high-rise buildings are reported
-separately, which leaves 520,903 units for analysis. An analysis unit is a parcel from 2016 linked to the parcels of
+detached-house districts for 28.2 km² and mixed-use districts for 24.3 km². The high-density center and the
+industrial and special-purpose districts are excluded. Cells of 250 m dominated by high-rise buildings are also
+excluded, which leaves 520,903 units for analysis. An analysis unit is a parcel from 2016 linked to the parcels of
 2025, and overlapping parcels are merged so that a lot subdivision is not mistaken for construction. Figure 2 shows
 the study area and its division into training, validation and test areas. Table 1 lists the data sources.
 
@@ -91,8 +91,8 @@ the study area and its division into training, validation and test areas. Table 
 
 | Data | Coverage | Use |
 |---|---|---|
-| LiDAR point clouds [8] | 2018, 2022 and 2025 at 15 to 50 points per square metre, 2010 and 2015 at lower density in the training area | Building height, change labels, reference height |
-| Aerial orthoimagery [8] | Spring of 2018 to 2020 and of 2022 to 2025 at about 0.23 m, 2010 and 2015 in the training area | Model input |
+| LiDAR point clouds [8] | 2018, 2022 and 2025 at 15 to 50 points per square meter, 2010 and 2015 at lower density in the training area | Building height, change labels, reference height |
+| Aerial orthoimagery [8] | Spring of 2018 to 2020 and of 2022 to 2025 at about 0.23 m, none in 2021, 2010 and 2015 in the training area | Model input |
 | Building permits [9] | 257,160 records from 2014 to 2025 | Comparison with construction, candidates for the street-level search |
 | Parcels, building footprints and zoning [9] | Citywide | Analysis units, study area |
 | American Community Survey five-year estimates by block group [10] | 2015–2019 and 2019–2023 | Income and population change |
@@ -101,16 +101,17 @@ the study area and its division into training, validation and test areas. Table 
 
 Each LiDAR point cloud was converted to a grid of height above ground at 0.5 m resolution with a vegetation mask, in
 2,661 tiles. The 2022 point cloud classifies only ground points, so tree canopy was identified from multiple laser
-returns. The 2025 flight took place on 18 April, after leaf emergence, and its point classes were used in addition.
-The 2018 flight is sparse outside the central city, and 64% of units are covered by both the 2018 and the 2022
-flight. Comparisons between periods use these shared units. The three flights define two periods, 2018–2022 and
-2022–2025.
+returns. The 2025 flight took place on April 18, after leaf emergence, and its point classes were used in addition.
+The 2018 flight is sparse outside the central city, and 331,098 units, or 64%, are covered by both the 2018 and the
+2022 flight. The three flights define two periods, 2018–2022 and 2022–2025. Comparisons between the periods use the
+322,921 units covered in both. The annual series uses the 261,056 of these units that the model also scored in all
+four model years, which requires LiDAR height on at least 80% of an image window in the earlier year.
 
 ---
 
 ## 3. Methods
 
-Figure 3 summarises the workflow. LiDAR provides the labels and the reference height, the model reads pairs of aerial
+Figure 3 summarizes the workflow. LiDAR provides the labels and the reference height, the model reads pairs of aerial
 images, and a sealed test determines the purposes for which the model's estimates are used.
 
 ![Method](figs/method_flow.png)
@@ -124,7 +125,7 @@ building cells of two flights were compared. New construction was assigned where
 to over 50% of the unit. A pop-up was assigned where at least 30% of the earlier roof area rose by 2.5 m or more.
 Demolition was defined as the reverse of new construction. The rules were developed in ZIP code 19146, where the
 labels recovered 96.6% of completed new-construction permits and 87.1% of upward-addition permits. In two blind
-reviews, 95.5% and 95.7% of the labelled changes were confirmed.
+reviews, 95.5% and 95.7% of the labeled changes were confirmed.
 
 ### 3.2 Change detection model
 
@@ -170,21 +171,21 @@ by block group. It was run once, under rules specified in advance. These rules i
 correlation at 250 m, above which model estimates are used between flights.
 
 All settings applied to the test were determined on the validation squares for the 2018–2022 period. The threshold
-of each classifier head maximises the F1 score on validation. Counts are calibrated for each class by a single
+of each classifier head maximizes the F1 score on validation. Counts are calibrated for each class by a single
 factor, defined as validation precision divided by validation recall. The factor is 0.92 for growth, 0.90 for new
 construction and 0.66 for pop-ups.
 
 ### 3.4 Citywide analysis and street-level search
 
 The final model compared the images of 2019 and 2020 with the LiDAR year 2018, and the images of 2023 and 2024 with
-the LiDAR year 2022. The annual series is computed on a fixed set of 261,056 units covered by all three LiDAR
-flights. For 2021–22 and for 2025, where no model estimate exists, the rate is the LiDAR count of the period minus
-the model estimates of the other years. The second research question is addressed with rates per 1,000 units per
+the LiDAR year 2022. The annual series is computed on the fixed set of 261,056 units defined in Section 2.
+No imagery exists for 2021, and 2025 is the final LiDAR year. The rates for 2021–22 and for 2025 are therefore the
+LiDAR count of the period minus the model estimates of its other years. The second research question is addressed with rates per 1,000 units per
 year, maps at 250 m and by block group, the distance to the nearest rail stop, and negative binomial models by block
 group. The models include rail distance, income level, income change, population change and the share of rowhouse
-units. For the third research question, permits were matched to units by property account number.
+units, with the covered unit-years of each block group as exposure. For the third research question, permits were matched to units by property account number.
 
-Pop-ups were also searched for in street-level photographs, because an added storey is visible from the side. A unit
+Pop-ups were also searched for in street-level photographs, because an added story is visible from the side. A unit
 became a candidate if its pop-up score from the aerial model exceeded the threshold or if it had a permit for an
 upward addition. The search for individual buildings also included units with a zoning permit for an addition or new
 development. For each candidate, the capture point nearest the lot supplied one photograph for each of four
@@ -194,8 +195,8 @@ together and reported whether the building became taller, was newly built, did n
 and between which two photographs the change occurred. Gemini 3.8 Flash [14] was used in the cells with the most
 detected growth, and the less expensive Gemini Decision 1 [15] in the remaining area. The prompt, the selection of
 photographs and the candidate rule were fixed after development in one ZIP code. Counts per 250 m cell were then
-compared with LiDAR once in the eight sealed ZIP codes, with the same threshold of 0.8. A candidate without usable
-photographs was assigned the mean result of the assessed candidates from the same source.
+compared with LiDAR once in the eight sealed ZIP codes, with the same threshold of 0.8. In this comparison only, a candidate
+without usable photographs was assigned the mean result of the assessed candidates from the same source.
 
 ---
 
@@ -226,14 +227,15 @@ date new construction in 2019, 2020, 2023 and 2024. Precision and recall for sin
 are therefore reported for cells and block groups.
 
 For pop-ups, the correlation of 0.42 is below the threshold, so pop-ups are taken from LiDAR alone. Two factors
-explain this result. An added storey is nearly invisible from directly above, and every model tested in this study
+explain this result. An added story is nearly invisible from directly above, and every model tested in this study
 performed poorly on pop-ups. Pop-ups were also five times less frequent in the test period than in the validation
 data, at 0.07% of units compared with 0.40%, so false detections outnumbered them although recall remained at about
-52%.
+52%. The calibration factor was set at the validation frequency and does not correct for this shift, which is why the
+model count is 212 against a LiDAR count of 46.
 
 In answer to the first research question, LiDAR can teach a foundation model to date new construction from annual
-imagery at the scale of 250 m cells and block groups. It cannot teach the model to detect added storeys, because the
-information is absent from a vertical photograph.
+imagery at the scale of 250 m cells and block groups. It cannot teach the model to detect added stories, because an
+added story leaves the roof unchanged in a vertical photograph.
 
 ### 4.2 Amount, timing and location of densification
 
@@ -273,7 +275,7 @@ change.
 
 ![Maps](figs/rq2_maps_250m.png)
 
-*Figure 6. Annual rates of (a) new construction and (b) pop-ups per 250 m cell from 2018 to 2025, measured by LiDAR. Grey cells recorded no change.*
+*Figure 6. Annual rates of (a) new construction and (b) pop-ups per 250 m cell from 2018 to 2025, measured by LiDAR. Gray cells recorded no change.*
 
 Growth occurs close to rail. Between 83% and 86% of units lie within 1.6 km of a subway, trolley or regional rail
 stop, and these units account for 98% to 99% of new construction. Beyond 1.6 km the rate of new construction in
@@ -282,10 +284,10 @@ rates differ little within 1.6 km. Table 6 reports the negative binomial models,
 constant. In these models, the rate of new construction at 400 to 800 m is 0.57 times the rate within 400 m, and
 beyond 1.6 km it is 0.04 times that rate.
 
-The two forms of growth are associated with different neighbourhoods, as Figures 7c and 7d show. New construction is
+The two forms of growth are associated with different neighborhoods, as Figures 7c and 7d show. New construction is
 most frequent in the block groups with the lowest incomes, where vacant lots are concentrated, and in block groups
-where real incomes rose fastest. The highest income quintile ranks second, at 1.17 per 1,000 units per year, compared
-with 0.84 to 1.01 in the three middle quintiles. Pop-ups increase with baseline income, and in the models of
+where real incomes rose fastest. The highest income quintile ranks second in the unadjusted rates, at 1.17 per 1,000 units per year compared
+with 0.84 to 1.01 in the three middle quintiles, and in the models of Table 6 the interval of its ratio includes 1. Pop-ups increase with baseline income, and in the models of
 Table 6 their rate in the highest quintile is 2.79 times the rate in the middle quintile.
 
 ![When, transit, income](figs/rq2_when_transit_income.png)
@@ -316,8 +318,10 @@ associated with low and rising incomes, and pop-ups with high incomes.
 ### 4.3 Permits and visible construction
 
 Table 7 shows the share of permits issued from 2018 to 2020 that resulted in visible construction. Of the
-new-construction permits, 61% had produced a new building by 2025. About half of the new-construction permits issued
-in 2018 and 2019 show construction within one year, and 70% to 80% within four years, as Figure 8 shows. In the
+new-construction permits, 61% had produced a new building by 2025. Figure 8 follows the permits year by year on the units scored by the model in every year, and counts a
+detection by the model or by LiDAR, so its shares are higher than those of Table 7, which uses LiDAR labels alone.
+About half of the new-construction permits issued in 2018 and 2019 show construction within one year, and 70% to 80%
+within four years. In the
 opposite direction, 3.6% of new construction in 2018–2022 and 6.8% in 2022–2025 had no related permit on the parcel.
 The corresponding shares for pop-ups are 4.4% and 9.1%. When permits on adjacent parcels are counted, these shares
 are halved, which indicates that part of the remainder results from parcel matching.
@@ -331,7 +335,7 @@ are halved, which indicates that part of the remainder results from parcel match
 
 ![Time to detection](figs/rq3_time_to_detection.png)
 
-*Figure 8. Share of new-construction permits with visible construction, by number of years after issue. No imagery exists for 2021, so no construction can be detected in that year.*
+*Figure 8. Share of new-construction permits with construction detected by the model or by LiDAR, by number of years after issue. No imagery exists for 2021, so no construction can be detected in that year.*
 
 In answer to the third research question, about 60% of new-construction permits result in visible construction by
 2025, about half of those issued in 2018 and 2019 within one year, and a small share of visible change lacks a
@@ -343,8 +347,8 @@ In the sealed ZIP codes, 917 candidates were examined, and 61% of them had photo
 2018–2025 interval. Counts from street-level photographs per 250 m cell correlate with the LiDAR pop-ups of both
 periods at 0.54, with a 95% interval of 0.39 to 0.66, compared with 0.42 for the aerial model. The correlation by
 block group is 0.67. The threshold of 0.8 is not met. Three factors limit the counts. About four in ten candidates
-in these ZIP codes lack a pair of photographs from before 2020 and from 2024 onwards. An addition set back from the façade is hidden
-from a camera positioned a few metres in front of it. Outside its training area, the aerial model proposes few true
+in these ZIP codes lack a pair of photographs from before 2020 and from 2024 onwards. An addition set back from the facade is hidden
+from a camera positioned a few meters in front of it. Outside its training area, the aerial model proposes few true
 pop-ups, and 4% of its candidates are assessed as taller, compared with 24% of the candidates with an upward-addition
 permit. Pop-up counts are therefore taken from LiDAR.
 
@@ -353,11 +357,11 @@ interval and were assessed, which is 70%. In the 571 cells where the aerial mode
 buildings, Gemini 3.8 Flash marked 1,538 buildings as taller. In the remaining area, Gemini Decision 1 marked a
 further 412 at one eighth of the cost. Figure 9 shows the 1,950 buildings. Of these, 641 first appear taller in the
 photographs of 2018 to 2019, 441 in those of 2020 to 2023 and 868 in those from 2024 onwards. In a blind manual
-review of 58 buildings marked by Gemini 3.8 Flash, 47 were added storeys or taller replacement buildings, 10 were
-new buildings on previously vacant lots and 1 was incorrect. This corresponds to 81%, with a 95% interval of 69% to
-89%. On a set of 80 buildings assessed manually, Gemini Decision 1 agreed with the manual assessment of whether a
-building changed in 87% of cases, compared with 95% for Gemini 3.8 Flash. Among the candidates with an
-upward-addition permit, 45% were assessed as taller, compared with 10% of the candidates selected by the model score
+review of 58 buildings marked by Gemini 3.8 Flash, 47 were added stories or taller replacement buildings, 10 were
+new buildings on previously vacant lots and 1 was incorrect. The precision for added stories and taller replacements is therefore 81%, with a 95% interval
+of 69% to 89%, and 57 of the 58 buildings were taller or new. On a set of 80 buildings assessed manually, Gemini Decision 1 agreed with the manual assessment of whether a
+building changed in 87% of cases, compared with 95% for Gemini 3.8 Flash. Across the study area, which includes the training area of the aerial model, 45% of the candidates with an
+upward-addition permit were assessed as taller, compared with 10% of the candidates selected by the model score
 alone.
 
 ![Buildings seen taller from the street](figs/street_map.png)
@@ -374,24 +378,26 @@ measurable, and each new spring of imagery can be compared with the most recent 
 vision-language model adds the individual buildings. LiDAR counts pop-ups per cell every few years, whereas
 street-level photographs show which house grew and between which photographs.
 
-Added storeys are not visible from directly above, regardless of the model. Street-level photographs show the
-additional storey, but only on streets photographed in the relevant years, so they identify pop-ups without providing
+Added stories are not visible from directly above, regardless of the model. Street-level photographs show the
+additional story, but only on streets photographed in the relevant years, so they identify pop-ups without providing
 counts. Shadow length may carry information on height if the sun position of each flight is supplied to the model,
 and this remains to be tested. Counts of rare changes also require recalibration when their frequency shifts,
 preferably against each new LiDAR flight.
 
 For the city, the results show densification near rail and on vacant lots in the urban core, at a slowing pace and
 within a small share of the city. The slowdown coincides with the pandemic, with higher interest rates from 2022,
-and with the reduction of the ten-year tax abatement for new homes on 1 January 2022, which developers anticipated
-with a record number of permit applications in 2021 [16]. New construction concentrates in low-income areas with
+and with the reduction of the ten-year tax abatement for new homes on January 1, 2022, which developers anticipated
+with a record number of permit applications in 2021 [16]. Of the permits issued in 2021, 27% showed construction
+within one year, compared with about half of those issued in 2018 and 2019, which is consistent with projects
+permitted in that year being delayed. New construction concentrates in low-income areas with
 rising incomes, which is consistent with gentrification pressure. Pop-ups, the subject of the height restrictions,
 concentrate in higher-income areas. New construction can now be monitored every year from imagery. Pop-ups still
 require LiDAR to be counted, and street-level photographs identify individual houses between flights.
 
-The study has several limitations. The results apply to cells and block groups and not to single buildings. Trends
-in pop-ups rest on two LiDAR periods. The 2018 flight covers 64% of units. The street-level search covers only
-buildings photographed both before 2020 and from 2024 onwards. The relationships with rail and income are
-associations and do not establish causes.
+The study has several limitations. The results apply to cells and block groups and not to single buildings, and
+trends in pop-ups rest on two LiDAR periods. Coverage is incomplete, because the 2018 flight covers 64% of units and
+the street-level search reaches only buildings photographed both before 2020 and from 2024 onwards. The relationships
+with rail and income are associations and do not establish causes.
 
 The results are published as a website with an interactive map at https://musa6950-philly-growth.xuanyuzhou.org. Its
 question-answering assistant is a language model with tools that read only the aggregated tables.
@@ -403,11 +409,11 @@ question-answering assistant is a language model with tools that read only the a
 Philadelphia grows one lot at a time, and the location and timing of this growth have not previously been recorded.
 Supervising aerial imagery with LiDAR is effective for new construction. In a single test on unseen places and an
 unseen period, the model's counts reach a correlation of 0.96 with LiDAR per 250 m cell, and the model dates
-construction in the years between flights. The approach is not effective for added storeys, because the information
-is absent from a vertical photograph. Street-level photographs identify them one building at a time, with 1,950
+construction in the years between flights. The approach is not effective for added stories, because an added story
+leaves the roof unchanged in a vertical photograph. Street-level photographs identify them one building at a time, with 1,950
 buildings marked to date. The resulting record shows a peak in 2020, a subsequent slowdown, growth concentrated near
 rail and in one tenth of the residential city, and a permit record that largely corresponds to what was built. New
-buildings can be observed from above, whereas added storeys have to be found from the street.
+buildings can be observed from above, whereas added stories have to be found from the street.
 
 ---
 
@@ -437,4 +443,4 @@ repository.
 13. Lin, T.-Y., et al. (2017). Focal Loss for Dense Object Detection. *ICCV*.
 14. Google (2026). Gemini 3.8 Flash, vision-language model.
 15. Google (2026). Gemini Decision 1, Gemini Decisions API. https://blog.google/innovation-and-ai/technology/developers-tools/gemini-decisions-api/
-16. Axios Philadelphia (7 January 2022). *Philly construction permits soar ahead of tax abatement changes.* https://www.axios.com/local/philadelphia/2022/01/07/philadelphia-tax-abatement-permit-applications
+16. Axios Philadelphia (January 7, 2022). *Philly construction permits soar ahead of tax abatement changes.* https://www.axios.com/local/philadelphia/2022/01/07/philadelphia-tax-abatement-permit-applications
