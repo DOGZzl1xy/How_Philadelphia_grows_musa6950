@@ -30,35 +30,36 @@ imagery, building permits, Philadelphia
 
 Adding homes within the existing city is among the most sustainable ways for a region to grow. Infill and vertical
 additions reuse existing streets, transit and utilities, avoid the development of greenfield land, and place residents
-where travel and energy use per person are lowest. In Philadelphia this growth is incremental and is often described
+where travel and energy use per person are lowest [1]. In Philadelphia this growth is incremental and is often described
 as gentle densification. Rowhouses are built on vacant lots, and two-story rowhouses are raised to three or four
 stories. These vertical additions, known locally as pop-ups, are sufficiently contested that City Council has
-restricted them in parts of the city, including the Brewerytown and Sharswood neighborhoods [1].
+restricted them in parts of the city, including the Brewerytown and Sharswood neighborhoods [2].
 
 No record shows where and when the built fabric actually grows. A building permit records an application and not a
 structure. Many permitted projects are never built, and some construction proceeds without a permit.
 
-Two sources observe the city from above. Airborne LiDAR measures building height directly, but it is expensive and
+Two sources observe the city from above. Airborne LiDAR measures building height directly [3], but it is expensive and
 has been flown citywide only in 2018, 2022 and 2025. Aerial imagery is acquired every spring, but a photograph contains no height information. This study lets the first source supervise the second. LiDAR provides change labels and a
 reference height, and a model learns to identify from each year's imagery which buildings have grown since the last
-flight. The same approach has been applied to trees, where a DINOv3 model supervised by LiDAR raised the R² of canopy
-height estimates from 0.53 to 0.86 [2, 3]. Figure 1 illustrates the main difficulty. New construction changes the
+flight. The same approach has been applied to trees [4], where a DINOv3 model supervised by LiDAR raised the R² of canopy
+height estimates from 0.53 to 0.86 [5, 6]. Figure 1 illustrates the main difficulty. New construction changes the
 appearance of a lot from above, whereas a pop-up leaves the roof looking the same.
 
 ![From above and from the side](figs/story_schematic.png)
 
 *Figure 1. New construction and a pop-up seen from above and from the side. The dashed outline marks the roof of the pop-up, which is unchanged from above.*
 
-Detecting change is more difficult than estimating height. Building change detectors reach F1 scores of 92% to 95%
-on the LEVIR-CD and WHU-CD benchmarks [4], in which changes are frequent and accuracy is scored per pixel. Their
-scores fall to about 81% when changes are sparse [5] and to 69% in cities not seen during training [6]. Philadelphia presents more difficult conditions. During the test period about 0.2% of units grew, and a pop-up raises an
+Detecting change is more difficult than estimating height. Since the first Siamese networks for change detection [7],
+building change detectors have reached F1 scores of 92% to 95% on the LEVIR-CD [8] and WHU-CD [9] benchmarks
+[10], in which changes are frequent and accuracy is scored per pixel. Their
+scores fall to about 81% when changes are sparse [11] and to 69% in cities not seen during training [12]. Philadelphia presents more difficult conditions. During the test period about 0.2% of units grew, and a pop-up raises an
 existing roof by a single story.
 
-Street-level imagery offers a third view. Photographs taken from vehicles show every story of a house front, but
-they cover only the streets that were driven and are repeated only every few years [7]. This study uses them to
+Street-level imagery offers a third view and has been used to measure physical change in cities [13]. Photographs taken from vehicles show every story of a house front, but
+they cover only the streets that were driven and are repeated only every few years [14]. This study uses them to
 search for the vertical additions that cannot be seen from above.
 
-The study addresses three research questions.
+The study addresses two research questions.
 
 - RQ1 asks whether LiDAR can teach a foundation model to detect new construction and vertical additions in annual
   aerial imagery, in ZIP codes and a period absent from training, and at what spatial scale its counts are reliable
@@ -66,8 +67,8 @@ The study addresses three research questions.
   counts per 250 m cell.
 - RQ2 asks how much, when and where Philadelphia densified between 2018 and 2025, and how this growth relates to rail
   access and to neighborhood income.
-- RQ3 asks what share of building permits results in visible construction, after how long, and what share of visible
-  construction has no matching permit.
+
+The study also compares the permit record with the construction that is visible.
 
 ---
 
@@ -89,13 +90,13 @@ the study area and its division into training, validation and test areas. Table 
 
 | Data | Coverage | Use |
 |---|---|---|
-| LiDAR point clouds [8] | 2018, 2022 and 2025 at 15 to 50 points per square meter, 2010 and 2015 at lower density in the training area | Building height, change labels, reference height |
-| Aerial orthoimagery [8] | Spring of 2018 to 2020 and of 2022 to 2025 at about 0.23 m, none in 2021, 2010 and 2015 in the training area | Model input |
-| Building permits [9] | 257,160 records from 2014 to 2025 | Comparison with construction, candidates for the street-level search |
-| Parcels, building footprints and zoning [9] | Citywide | Analysis units, study area |
-| American Community Survey five-year estimates by block group [10] | 2015–2019 and 2019–2023 | Income and population change |
-| SEPTA transit feed [11] | Network of 2026 | Distance to rail stops |
-| Street-level photographs [7] | 2007 to 2026 along driven streets | Search for pop-ups |
+| LiDAR point clouds [15] | 2018, 2022 and 2025 at 15 to 50 points per square meter, 2010 and 2015 at lower density in the training area | Building height, change labels, reference height |
+| Aerial orthoimagery [15] | Spring of 2018 to 2020 and of 2022 to 2025 at about 0.23 m, none in 2021, 2010 and 2015 in the training area | Model input |
+| Building permits [16] | 257,160 records from 2014 to 2025 | Comparison with construction, candidates for the street-level search |
+| Parcels, building footprints and zoning [16] | Citywide | Analysis units, study area |
+| American Community Survey five-year estimates by block group [17] | 2015–2019 and 2019–2023 | Income and population change |
+| SEPTA transit feed [18] | Network of 2026 | Distance to rail stops |
+| Street-level photographs [14] | 2007 to 2026 along driven streets | Search for pop-ups |
 
 Each LiDAR point cloud was converted to a grid of height above ground at 0.5 m resolution with a vegetation mask, in
 2,661 tiles. The 2022 point cloud classifies only ground points, so tree canopy was identified from multiple laser
@@ -120,15 +121,15 @@ images, and a sealed test determines how the model's estimates are used.
 A grid cell was classified as building where its height exceeded 2.5 m and it was not vegetation. For each unit, the
 building cells of two flights were compared. New construction was assigned where building cover rose from under 20%
 to over 50% of the unit. A pop-up was assigned where at least 30% of the earlier roof area rose by 2.5 m or more.
-Demolition was defined as the reverse of new construction. The rules were developed in ZIP code 19146, where the
-labels recovered 96.6% of completed new-construction permits and 87.1% of upward-addition permits. In two blind
-reviews, 95.5% and 95.7% of the labeled changes were confirmed.
+Demolition was defined as the reverse of new construction. The labels identify 96.6% of the units with a completed
+new-construction permit and 87.1% of those with an upward-addition permit in ZIP code 19146, and blind manual review
+confirmed 95.5% and 95.7% of the labeled changes in two samples.
 
 ### 3.2 Change detection model
 
 Three models were first trained to predict building height from a single image of 2018 and were evaluated on the
 imagery of 2022 and 2025 in held-out ZIP codes. Table 2 compares them. The DINOv3 encoder pretrained on 493 million
-satellite images and fine-tuned with a DPT decoder [12] was the most accurate and the most stable across years. It
+satellite images and fine-tuned with a DPT decoder [19] was the most accurate and the most stable across years. It
 nevertheless detected fewer than half of the pop-ups, and it predicted a median rise of 1.9 m where LiDAR measured
 3.8 m. Figure 4 shows an example.
 
@@ -148,11 +149,11 @@ A single image describes a state and not a change. A bi-temporal model trained t
 earlier year was added as an input, the model reproduced that height. The final design therefore classifies each
 building unit directly.
 
-In the final model, a shared DINOv3 ViT-L/16 encoder [3] reads the image of a LiDAR year and the image of a later
+In the final model, a shared DINOv3 ViT-L/16 encoder [6] reads the image of a LiDAR year and the image of a later
 year in windows of 128 m, with the imagery resampled to 0.25 m. A decoder in the style of DPT combines the two
 feature maps, their difference, the LiDAR height of the earlier year and the vegetation mask. Features are pooled
 over each unit. One classifier head estimates whether the unit grew, and a second head estimates whether the growth
-is a pop-up. Both heads are trained with focal loss [13]. A unit that grew without being classified as a pop-up is
+is a pop-up. Both heads are trained with focal loss [20]. A unit that grew without being classified as a pop-up is
 counted as new construction. The model was trained on 10,559 pairs of images and LiDAR labels from six periods
 between 2010 and 2022 in 37 ZIP codes. Oversampling of positive examples, larger batches and weight averaging were
 required for stable training. The final model reached a validation average precision of 0.80 for growth and 0.43 for
@@ -163,8 +164,8 @@ pop-ups. A baseline that subtracts the two images reached 0.06 for growth on the
 Eight ZIP codes, covering 15% of the study area, were drawn at random and sealed. The remaining area was divided into
 squares of 1 km for training and validation. The 2022–2025 period was excluded from training. The test evaluates
 building units at the observed rate of change and compares calibrated counts with LiDAR counts at 100 m, at 250 m and
-by block group. It was run once, under rules specified in advance. These rules include the threshold of 0.8 for the
-correlation at 250 m, above which model estimates are used between flights.
+by block group. A correlation of at least 0.8 at 250 m was set in
+advance as the threshold above which model estimates are used between flights.
 
 All settings applied to the test were determined on the validation squares for the 2018–2022 period. The threshold
 of each classifier head maximizes the F1 score on validation. Counts are calibrated for each class by a single
@@ -179,7 +180,8 @@ No imagery exists for 2021, and 2025 is the final LiDAR year. The rates for 2021
 LiDAR count of the period minus the model estimates of its other years. The second research question is addressed with rates per 1,000 units per
 year, maps at 250 m and by block group, the distance to the nearest rail stop, and negative binomial models by block
 group. The models include rail distance, income level, income change, population change and the share of rowhouse
-units, with the covered unit-years of each block group as exposure. For the third research question, permits were matched to units by property account number.
+units, with the covered unit-years of each block group as exposure. Permits were matched to units by property account number
+for the comparison with visible construction.
 
 Street-level photographs were also searched for pop-ups, because an added story is visible from the side. A unit
 became a candidate if its pop-up score from the aerial model exceeded the threshold or if it had a permit for an
@@ -188,8 +190,8 @@ development. For each candidate, the capture point nearest the lot supplied one 
 intervals, namely before the 2018 flight, 2018 to 2019, 2020 to 2023, and 2024 onward. Each photograph was cropped
 from the panorama in the direction of the lot. A vision-language model read all dated photographs of a candidate
 together and reported whether the building became taller, was newly built, did not change or could not be assessed,
-and between which two photographs the change occurred. Gemini 3.8 Flash [14] was used in the cells with the most
-detected growth, and the less expensive Gemini Decision 1 [15] in the remaining area. The prompt, the selection of
+and between which two photographs the change occurred. Gemini 3.8 Flash [21] was used in the cells with the most
+detected growth, and the less expensive Gemini Decision 1 [22] in the remaining area. The prompt, the selection of
 photographs and the candidate rule were fixed after development in one ZIP code. Counts per 250 m cell were then
 compared with LiDAR once in the eight sealed ZIP codes, with the same threshold of 0.8. In this comparison only, a candidate
 without usable photographs was assigned the mean result of the assessed candidates from the same source.
@@ -333,7 +335,7 @@ are halved, which indicates that part of the remainder results from parcel match
 
 *Figure 8. Share of new-construction permits with construction detected by the model or by LiDAR, by number of years after issue. No imagery exists for 2021, so no construction can be detected in that year.*
 
-In answer to the third research question, about 60% of new-construction permits result in visible construction by 2025, and about half of
+In summary, about 60% of new-construction permits result in visible construction by 2025, and about half of
 those issued in 2018 and 2019 do so within one year, while a small share of visible change lacks a permit. The permit record therefore describes what is built with a delay.
 
 ### 4.4 Pop-ups in street-level photographs
@@ -377,7 +379,7 @@ preferably against each new LiDAR flight.
 For the city, the results show densification near rail and on vacant lots in the urban core, at a slowing pace and
 within a small share of the city. The slowdown coincides with the pandemic, with higher interest rates from 2022,
 and with the reduction of the ten-year tax abatement for new homes on January 1, 2022, which developers anticipated
-with a record number of permit applications in 2021 [16]. Of the permits issued in 2021, 27% showed construction
+with a record number of permit applications in 2021 [23]. Of the permits issued in 2021, 27% showed construction
 within one year, compared with about half of those issued in 2018 and 2019, which is consistent with projects
 permitted in that year being delayed. New construction concentrates in low-income areas with
 rising incomes, which is consistent with gentrification pressure. Pop-ups, the subject of the height restrictions,
@@ -415,19 +417,26 @@ repository.
 
 ## References
 
-1. City of Philadelphia, Bill No. 230574 (2023), Brewerytown–Sharswood overlay.
-2. Meta AI and World Resources Institute (2026). *Canopy Height Maps v2.* https://ai.meta.com/blog/world-resources-institute-dino-canopy-height-maps-v2/
-3. Siméoni, O., et al. (2025). *DINOv3.* arXiv:2508.10104.
-4. Zhu, D., et al. (2024). *ChangeViT: Unleashing plain vision transformers for change detection.* arXiv:2406.12847.
-5. Wang, Y., et al. (2026). *Multi-modal building change detection for large-scale small changes: Benchmark and baseline.* arXiv:2603.19077.
-6. Pang, C., et al. (2023). *Detecting building changes with off-nadir aerial images.* Science China Information Sciences. arXiv:2301.10922.
-7. Google, Street View imagery of Philadelphia, 2007–2026.
-8. PASDA, Philadelphia LiDAR and aerial photography, 2010–2025.
-9. City of Philadelphia, L&I permits, parcels, building footprints and zoning base districts, OpenDataPhilly.
-10. U.S. Census Bureau, American Community Survey 5-year summary files, 2015–2019 and 2019–2023.
-11. SEPTA, GTFS public feed (2026).
-12. Ranftl, R., Bochkovskiy, A., Koltun, V. (2021). Vision Transformers for Dense Prediction. *ICCV*.
-13. Lin, T.-Y., et al. (2017). Focal Loss for Dense Object Detection. *ICCV*.
-14. Google (2026). Gemini 3.8 Flash, vision-language model.
-15. Google (2026). Gemini Decision 1, Gemini Decisions API. https://blog.google/innovation-and-ai/technology/developers-tools/gemini-decisions-api/
-16. Axios Philadelphia (January 7, 2022). *Philly construction permits soar ahead of tax abatement changes.* https://www.axios.com/local/philadelphia/2022/01/07/philadelphia-tax-abatement-permit-applications
+1. Ewing, R., Cervero, R. (2010). Travel and the built environment: A meta-analysis. *Journal of the American Planning Association*, 76(3), 265–294.
+2. City of Philadelphia (2023). Bill No. 230574, Brewerytown–Sharswood overlay district.
+3. Murakami, H., Nakagawa, K., Hasegawa, H., Shibata, T., Iwanami, E. (1999). Change detection of buildings using an airborne laser scanner. *ISPRS Journal of Photogrammetry and Remote Sensing*, 54(2–3), 148–152.
+4. Tolan, J., et al. (2024). Very high resolution canopy height maps from RGB imagery using self-supervised vision transformer and convolutional decoder trained on aerial lidar. *Remote Sensing of Environment*, 300, 113888.
+5. Meta AI and World Resources Institute (2026). *Canopy Height Maps v2.* https://ai.meta.com/blog/world-resources-institute-dino-canopy-height-maps-v2/
+6. Siméoni, O., et al. (2025). *DINOv3.* arXiv:2508.10104.
+7. Daudt, R. C., Le Saux, B., Boulch, A. (2018). Fully convolutional Siamese networks for change detection. *IEEE International Conference on Image Processing*, 4063–4067.
+8. Chen, H., Shi, Z. (2020). A spatial-temporal attention-based method and a new dataset for remote sensing image change detection. *Remote Sensing*, 12(10), 1662.
+9. Ji, S., Wei, S., Lu, M. (2019). Fully convolutional networks for multisource building extraction from an open aerial and satellite imagery data set. *IEEE Transactions on Geoscience and Remote Sensing*, 57(1), 574–586.
+10. Zhu, D., Huang, X., Huang, H., Shao, Z., Cheng, Q. (2024). *ChangeViT: Unleashing plain vision transformers for change detection.* arXiv:2406.12847.
+11. Wang, Y., et al. (2026). *Multi-modal building change detection for large-scale small changes: Benchmark and baseline.* arXiv:2603.19077.
+12. Pang, C., Wu, J., Ding, J., Song, C., Xia, G.-S. (2023). Detecting building changes with off-nadir aerial images. *Science China Information Sciences*, 66(4), 140306.
+13. Naik, N., Kominers, S. D., Raskar, R., Glaeser, E. L., Hidalgo, C. A. (2017). Computer vision uncovers predictors of physical urban change. *Proceedings of the National Academy of Sciences*, 114(29), 7571–7576.
+14. Google. Street View imagery of Philadelphia, 2007–2026.
+15. PASDA. Philadelphia LiDAR and aerial photography, 2010–2025.
+16. City of Philadelphia. L&I permits, parcels, building footprints and zoning base districts, OpenDataPhilly.
+17. U.S. Census Bureau. American Community Survey 5-year summary files, 2015–2019 and 2019–2023.
+18. SEPTA (2026). GTFS public feed.
+19. Ranftl, R., Bochkovskiy, A., Koltun, V. (2021). Vision transformers for dense prediction. *IEEE/CVF International Conference on Computer Vision*, 12159–12168.
+20. Lin, T.-Y., Goyal, P., Girshick, R., He, K., Dollár, P. (2017). Focal loss for dense object detection. *IEEE International Conference on Computer Vision*, 2999–3007.
+21. Google (2026). Gemini 3.8 Flash, vision-language model.
+22. Google (2026). Gemini Decision 1, Gemini Decisions API. https://blog.google/innovation-and-ai/technology/developers-tools/gemini-decisions-api/
+23. Axios Philadelphia (January 7, 2022). *Philly construction permits soar ahead of tax abatement changes.* https://www.axios.com/local/philadelphia/2022/01/07/philadelphia-tax-abatement-permit-applications
