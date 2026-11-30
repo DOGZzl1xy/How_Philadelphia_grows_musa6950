@@ -5,15 +5,16 @@ https://musa6950-philly-growth.xuanyuzhou.org
 
 - One key press (→, space or Page Down) moves one screen. `#n` in the address or a dot on the right opens screen n
   directly, without the flight from the cover.
-- Full version: about 10 minutes for the story, then 1.5 minutes on Explore. About 1,350 spoken words.
+- Full version: about 7 minutes for the 20 screens of the story, then 1.5 minutes on Explore. About 890 spoken words.
 - Short version, about 6 minutes: say only the first sentence on the screens marked *(short: one line)*.
+- Two screens change by themselves after about three seconds (11 tilts to the side, 16 shows the rail stops).
 - Times are cumulative and assume a calm pace of about 130 words a minute.
 
 ## Before the talk
 
 - Open the story and Explore in two tabs, full screen (F11), and click through once so that everything is cached.
 - Wait on the cover: the flight down to the block starts with the first key press.
-- If the network fails: `presentation/backup_screens.pdf` has the 26 screens as pages (no animation), and
+- If the network fails: `presentation/backup_screens.pdf` has the screens of the earlier 26-screen version as pages (no animation), and
   `npm --prefix web run preview` serves the story from this laptop without the internet.
 - Explore needs the network (map tiles and the assistant).
 
@@ -22,31 +23,25 @@ https://musa6950-philly-growth.xuanyuzhou.org
 | # | Screen | What to say | Time |
 |---|---|---|---|
 | 0 | Cover | Philadelphia is growing. This talk is about how it grows, where, and how we can see it. | 0:10 |
-| 1 | One lot at a time | Philadelphia rarely grows in towers. It grows in two small ways: a vacant lot becomes a rowhouse, or a two-storey house gains a third floor. Planners call this gentle densification. | 0:30 |
-| 2 | Seven springs later | This is one quarter-kilometre square, photographed every spring from 2018 to 2025. Watch the empty lots fill in. | 0:45 |
-| 3 | Where it grew | Sixty buildings rose in this one square in seven years. Here they are in orange, standing on the heights that LiDAR measured. | 1:00 |
-| 4 | Homes without new streets | This kind of growth matters. It puts homes where the streets, the transit and the pipes already are. It is also contested: neighbours object to houses that rise above the row, and City Council has capped added floors in parts of the city. | 1:25 |
-| 5 | Nobody keeps count | And yet nobody keeps count. On this square, 107 buildings rose on cleared land. The city's records cannot say so, because a permit records what an owner intends, not what gets built. So my question is simple: where does Philadelphia grow, how much, and when? | 1:55 |
-| 6 | With a laser | There are three ways to look. The first is LiDAR, a laser flown over the city. It measures every roof to within centimetres, but it is expensive, so the city has flown it only in 2018, 2022 and 2025. | 2:15 |
-| 7 | With a camera above | The second is the aerial photograph. It is taken every spring and it is sharp, but it is flat. From directly above it cannot tell how tall anything is. | 2:30 |
-| 8 | With a camera in the street | The third is the camera on a car. It sees every house front, and every floor can be counted. But it sees only the streets a car has driven, and it comes back only every few years. | 2:45 |
-| 9 | Let one teach the other | Each way of looking misses something. So the idea of this project is to let them help each other. The few LiDAR flights teach a model to read change from the yearly photographs. And for what cannot be seen from above, I go down to the street. | 3:05 |
-| 10 | A model that has seen the Earth | *(short: one line)* The model starts from DINOv3, a vision foundation model from Meta. Its satellite version has learned what roofs, trees and shadows look like from 493 million satellite images, without a single label. It reads a photograph as a grid of small patches, four metres each. | 3:25 |
-| 11 | Two photographs, one height | For every window, the model gets a photograph from a LiDAR year, the height LiDAR measured that year, and a photograph from a later spring. It answers one question for every building: has it grown? | 3:45 |
-| 12 | Taught by LiDAR | *(short: one line)* Nobody labelled a building by hand. Every pair of LiDAR flights shows which buildings grew in between, and six such pairs became ten and a half thousand lessons. Eight ZIP codes and the years 2022 to 2025 were sealed for the final test. | 4:05 |
-| 13 | How well it sees new buildings | That test was run once. Counted in 250 m blocks, the model's new buildings match LiDAR with a correlation of 0.96. It finds twelve percent fewer than LiDAR, and it is reliable for blocks, not for single houses. That is good enough to date new construction in the years with no flight. | 4:35 |
-| 14 | A year with no flight | Here is what that buys. These 28 buildings are marked as new by spring 2020, two years before the next LiDAR flight. | 4:50 |
-| 15 | The floor it cannot see | But the same test has a second result. A new building changes the photograph at once. An added floor on an existing roof does not: from above, the roof looks just as it did before. For added floors the correlation was only 0.42. | 5:15 |
-| 16 | Seen from the side | From the side, the added floor is plain to see. LiDAR sees it because it measures height. A camera sees it too, if it stands in the street. This was the instructor's suggestion, and it became the second half of the project. | 5:35 |
-| 17 | Down to the street | This is one row of houses in 2016, 2018 and 2019. A scaffold goes up, and one house gains a third floor. For every house that might have grown, a vision-language model, Gemini, compares street photographs like these and says whether the house is taller, and between which two photographs it changed. | 6:05 |
-| 18 | House after house | *(short: one line)* Here are twenty-five of the houses found this way, each turning from before to after. Some gained one floor on the old walls. Others were torn down and came back taller. | 6:20 |
-| 19 | Found from the street | In all, 1,950 houses are seen taller between 2018 and 2025. I checked a sample by hand: about four in five are added floors or taller rebuilds, and nearly all the rest are new buildings. | 6:45 |
-| 20 | When the city built | Now the city, once it can be seen. First, when. Construction peaked in 2020 and ran at about half that pace from 2023 to 2025. New buildings slowed by 26 percent and added floors by 33 percent. Only the years read from photographs show this peak. | 7:15 |
-| 21 | Where the city built | Second, where. Each column is one block, as tall as its number of new buildings. Ninety-four percent of the new buildings stand in one tenth of the 250 m blocks. Most of it lies north of Center City and in Point Breeze to the south. | 7:35 |
-| 22 | Close to the train | *(short: one line)* Nearly all of it lies within a mile of a rail stop. Beyond that, almost nothing new is built. | 7:45 |
-| 23 | Two kinds of neighbourhood | Third, who. The two kinds of growth go to opposite ends of the city. New buildings rise most in the poorest census block groups, where the vacant lots are. Added floors rise with income, and the richest fifth adds them most often. These are associations, not causes. | 8:15 |
-| 24 | Permits and buildings | *(short: one line)* Last, the permits. Of every hundred new-construction permits, 61 became a visible building by 2025, about half within a year, and about one new building in twenty had no matching permit. | 8:35 |
-| 25 | Three ways to watch a city grow | So there are three ways to watch a city grow. A laser measures its height every few years. A camera above it, taught by that laser, dates its new buildings every spring. A camera in the street finds its added floors, wherever a car has passed. From above, we can see new buildings. Added floors have to be found from the street. | 9:10 |
+| 1 | One lot at a time | Philadelphia rarely grows in towers. It grows in two small ways: a vacant lot becomes a rowhouse, or a two-storey house gains a third floor. Planners call this gentle densification. This is one quarter-kilometre square, photographed every spring from 2018 to 2025. Watch the empty lots fill in. | 0:30 |
+| 2 | Where it grew | Sixty buildings rose in this one square in seven years. Here they are in orange, standing on the heights that LiDAR measured. | 0:40 |
+| 3 | Nobody keeps count | This kind of growth matters. It puts homes where the streets, the transit and the pipes already are. It is also contested, and City Council has capped added floors in parts of the city. And yet nobody keeps count, because a permit records what an owner intends, not what gets built. So my question is simple: where does Philadelphia grow, how much, and when? | 1:10 |
+| 4 | With a laser | There are three ways to look. The first is LiDAR, a laser flown over the city. It measures every roof to within centimetres, but it is expensive, so the city has flown it only in 2018, 2022 and 2025. | 1:30 |
+| 5 | With a camera above | The second is the aerial photograph. It is taken every spring and it is sharp, but it is flat. From directly above it cannot tell how tall anything is. | 1:45 |
+| 6 | With a camera in the street | The third is the camera on a car. It sees every house front, and every floor can be counted. But it sees only the streets a car has driven, and it comes back only every few years. | 2:00 |
+| 7 | Let one teach the other | Each way of looking misses something. So the idea of this project is to let them help each other. The few LiDAR flights teach a model to read change from the yearly photographs. And for what cannot be seen from above, I go down to the street. | 2:20 |
+| 8 | Two photographs, one height | The model starts from DINOv3, a vision foundation model from Meta that has learned what roofs, trees and streets look like from 493 million satellite images. For every window it gets a photograph from a LiDAR year, the height LiDAR measured that year, and a photograph from a later spring. It answers one question for every building: has it grown? | 2:50 |
+| 9 | Taught by LiDAR | *(short: one line)* Nobody labelled a building by hand. Every pair of LiDAR flights shows which buildings grew in between, and six such pairs became ten and a half thousand lessons. Eight ZIP codes and the years 2022 to 2025 were sealed for the final test. | 3:10 |
+| 10 | How well it sees new buildings | That test was run once. Counted in 250 m blocks, the model's new buildings match LiDAR with a correlation of 0.96. It finds twelve percent fewer than LiDAR, and it is reliable for blocks, not for single houses. That is good enough to date new construction in the years with no flight. | 3:35 |
+| 11 | The floor it cannot see | But the same test has a second result. A new building changes the photograph at once. An added floor on an existing roof does not: from above, the roof looks just as it did before. For added floors the correlation was only 0.42. *(wait for the blocks to tilt)* From the side, the added floor is plain to see. This was the instructor's suggestion, and it became the second half of the project. | 4:05 |
+| 12 | Down to the street | This is one row of houses in 2016, 2018 and 2019. A scaffold goes up, and one house gains a third floor. For every house that might have grown, a vision-language model, Gemini, compares street photographs like these and says whether the house is taller, and between which two photographs it changed. | 4:30 |
+| 13 | House after house | *(short: one line)* Here are twenty-five of the houses found this way, each turning from before to after. Some gained one floor on the old walls. Others were torn down and came back taller. | 4:45 |
+| 14 | Found from the street | In all, 1,950 houses are seen taller between 2018 and 2025. I checked a sample by hand: about four in five are added floors or taller rebuilds, and nearly all the rest are new buildings. | 5:00 |
+| 15 | When the city built | Now the city, once it can be seen. First, when. Construction peaked in 2020 and ran at about half that pace from 2023 to 2025. New buildings slowed by 26 percent and added floors by 33 percent. Only the years read from photographs show this peak. | 5:20 |
+| 16 | Where the city built | Second, where. Each column is one block, as tall as its number of new buildings. Ninety-four percent of the new buildings stand in one tenth of the 250 m blocks. Most of it lies north of Center City and in Point Breeze to the south. *(the rail stops appear)* And nearly all of it lies within a mile of a rail stop. | 5:45 |
+| 17 | Two kinds of neighbourhood | Third, who. The two kinds of growth go to opposite ends of the city. New buildings rise most in the poorest census block groups, where the vacant lots are. Added floors rise with income, and the richest fifth adds them most often. These are associations, not causes. | 6:05 |
+| 18 | Permits and buildings | *(short: one line)* Last, the permits. Of every hundred new-construction permits, 61 became a visible building by 2025, about half within a year, and about one new building in twenty had no matching permit. | 6:20 |
+| 19 | Three ways to watch a city grow | So there are three ways to watch a city grow. A laser measures its height every few years. A camera above it, taught by that laser, dates its new buildings every spring. A camera in the street finds its added floors, wherever a car has passed. From above, we can see new buildings. Added floors have to be found from the street. | 6:50 |
 
 ## Explore (about 1.5 minutes)
 

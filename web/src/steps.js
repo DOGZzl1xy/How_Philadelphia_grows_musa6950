@@ -2,6 +2,7 @@
 // Acts: 0 cover, 1 background (a city that grows lot by lot, and nobody counts), 2 three ways of looking,
 // 3 teaching photographs to see new buildings, 4 the sealed test and the floor it cannot see (down to the street),
 // 5 the city once seen, 6 close.
+// `stage.later` changes the same screen once after a pause: { after: ms, view | rail }.
 
 import { ICONS, LINKS } from "./links.js";
 
@@ -15,16 +16,11 @@ export const steps = [
   // ---------- act 1: background ----------
   {
     act: 1,
-    stage: { scene: "s3", year: 2018 },
+    stage: { scene: "s3", year: 2018, lapse: [2018, 2019, 2020, 2022, 2023, 2024, 2025], every: 1000 },
     html: `<h2>A city that grows one lot at a time</h2>
            <p>Philadelphia rarely grows in towers. It grows in two small ways. A vacant lot becomes a rowhouse, or a
-           two-storey house gains a third floor.</p>`,
-  },
-  {
-    act: 1,
-    stage: { scene: "s3", year: 2018, lapse: [2018, 2019, 2020, 2022, 2023, 2024, 2025], every: 1000 },
-    html: `<h2>Seven springs later</h2>
-           <p>The same quarter-kilometre square, spring after spring. The empty lots fill in.</p>`,
+           two-storey house gains a third floor.</p>
+           <p>This quarter-kilometre square is shown spring after spring, from 2018 to 2025.</p>`,
   },
   {
     act: 1,
@@ -35,20 +31,11 @@ export const steps = [
   },
   {
     act: 1,
-    stage: { scene: "s1", year: 2018 },
-    html: `<h2>Homes without new streets</h2>
-           <p>Building inside the existing city puts homes where the streets, transit, and pipes already are. It is the
-           least wasteful way for a city to grow.</p>
-           <p>It is also contested. Neighbours object to houses that rise above the row, and City Council has limited
-           added floors in parts of the city.</p>`,
-  },
-  {
-    act: 1,
-    stage: { scene: "s1", year: 2025, iso: "2025_new", count: true },
+    stage: { scene: "s1", year: 2018, lapse: [2018, 2022, 2025], every: 1400 },
     html: `<h2>Nobody keeps count</h2>
-           <span class="num" data-count="scene:total">0</span>
-           <p>buildings rose on this one square of cleared land. The city's records cannot say so, because a permit
-           records what an owner intends, not what gets built.</p>
+           <p>Building inside the existing city puts homes where the streets, transit, and pipes already are. It is
+           also contested, and City Council has limited added floors in parts of the city.</p>
+           <p>Yet the city's records cannot say what was built, because a permit records what an owner intends.</p>
            <p>Where does Philadelphia grow, how much, and when?</p>`,
   },
 
@@ -89,22 +76,12 @@ export const steps = [
   // ---------- act 3: teaching photographs to see new buildings ----------
   {
     act: 3,
-    stage: { scene: "s2", year: 2018, grid: true },
-    html: `<h2>A model that has already seen the Earth</h2>
-           <p>The starting point is <span class="hl">DINOv3</span>, a vision foundation model from Meta. Its satellite
-           version learned what roofs, trees, streets, and shadows look like from 493 million satellite images, without
-           a single label.</p>
-           <p>It cuts a photograph into small patches, the 4 m squares of this grid, and describes each patch with
-           1,024 numbers. The model reads a 128 m window at a time, about a thousand patches.</p>`,
-  },
-  {
-    act: 3,
     stage: { scene: "s2", year: 2020, chart: "arch" },
     html: `<h2>Two photographs and one measured height</h2>
-           <p>The model gets the photograph from a LiDAR year, the height LiDAR measured that year, and a photograph
-           from a later spring.</p>
-           <p>DINOv3 reads both photographs. A decoder compares them, adds the measured height, and answers one
-           question for every building—<span class="hl">has it grown?</span></p>`,
+           <p>The model starts from <span class="hl">DINOv3</span>, a vision foundation model from Meta that learned
+           what roofs, trees, and streets look like from 493 million satellite images.</p>
+           <p>It gets the photograph from a LiDAR year, the height LiDAR measured that year, and a photograph from a
+           later spring, and answers one question for every building—<span class="hl">has it grown?</span></p>`,
   },
   {
     act: 3,
@@ -128,26 +105,12 @@ export const steps = [
   },
   {
     act: 4,
-    stage: { scene: "s2", year: 2020, outlines: "model:2019,2020" },
-    html: `<h2>Growth in a year with no flight</h2>
-           <span class="num" data-count="scene:total">0</span>
-           <p>buildings in this square that the model marks as new by spring 2020, two years before the next LiDAR
-           flight.</p>`,
-  },
-  {
-    act: 4,
-    stage: { scene: "s2", year: 2025, chart: "iso" },
+    stage: { scene: "s2", year: 2025, chart: "iso", later: { after: 3200, view: "side" } },
     html: `<h2>The floor it cannot see</h2>
            <p>A photograph looks straight down. A new building changes the picture at once. An added floor on an
            existing roof does not, because the roof looks just as it did before.</p>
-           <p>In the same sealed test, added floors reached only <span class="hl">0.42</span>.</p>`,
-  },
-  {
-    act: 4,
-    stage: { scene: "s2", year: 2025, chart: "iso", view: "side" },
-    html: `<h2>Seen from the side</h2>
-           <p>From the side, the added floor is plain to see. LiDAR sees it by measuring height. A camera sees it too,
-           if it stands in the street.</p>`,
+           <p>In the same sealed test, added floors reached only <span class="hl">0.42</span>.</p>
+           <p>From the side, the added floor is plain to see.</p>`,
   },
   {
     act: 4,
@@ -186,18 +149,13 @@ export const steps = [
   },
   {
     act: 5,
-    stage: { scene: "s1", year: 2025, chart: "map" },
+    stage: { scene: "s1", year: 2025, chart: "map", later: { after: 3200, rail: true } },
     html: `<h2>Where the city built</h2>
            <span class="num">94%</span>
            <p>of the new buildings from 2018 to 2025 stand in one tenth of the 250 m blocks. Added floors are almost as
            concentrated, at 90%.</p>
-           <p>Most of it lies north of Center City and in Point Breeze to the south.</p>`,
-  },
-  {
-    act: 5,
-    stage: { scene: "s1", year: 2025, chart: "map", rail: true },
-    html: `<h2>Close to the train</h2>
-           <p>Nearly all of it lies within a mile of a subway, trolley, or regional rail stop. Beyond that, almost nothing new is built.</p>`,
+           <p>Most of it lies north of Center City and in Point Breeze to the south, and nearly all within a mile of
+           a subway, trolley, or regional rail stop.</p>`,
   },
   {
     act: 5,

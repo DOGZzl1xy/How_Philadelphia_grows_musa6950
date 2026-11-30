@@ -33,7 +33,7 @@ function picture(st, f = {}) {
 }
 const frameOf = (f) => (typeof f === "object" ? f : { year: f });
 
-let lapseTimer = 0;
+let lapseTimer = 0, laterTimer = 0;
 function showPhoto({ src, label, pale }, st) {
   yearTag.textContent = label;
   el("frame").classList.toggle("pale", pale || (!!st.height && !st.heightBlend));   // year label in ink on pale pictures
@@ -131,6 +131,7 @@ async function go(i, stepped = false) {
   history.replaceState(null, "", `#${i}`);
   // a time-lapse plays its frames in a loop and rests on the last one
   clearTimeout(lapseTimer);
+  clearTimeout(laterTimer);
   showPhoto(picture(st, st.lapse ? frameOf(st.lapse[0]) : {}), st);
   if (st.lapse) {
     let k = 0;
@@ -145,6 +146,8 @@ async function go(i, stepped = false) {
   }
   showHeight(st.scene, st.height, st.heightBlend);
   showModelLayers(st);
+  // `later`: one more change on the same screen after a pause (the blocks tilt to the side, the rail stops come in)
+  if (st.later) laterTimer = setTimeout(() => { if (current === i) showModelLayers({ ...st, ...st.later }); }, st.later.after);
   let textDelay = 0;
   const LAYOUT = 1100;   // ms, the frame's size/position transition in style.css
   if (s.hero) {
