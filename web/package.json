@@ -7,8 +7,8 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "prebuild": "node -e \"require('fs').copyFileSync('../report/report.pdf','public/report.pdf')\"",
-    "predev": "node -e \"require('fs').copyFileSync('../report/report.pdf','public/report.pdf')\""
+    "prebuild": "node -e \"const f=require('fs');for(const n of ['report','technical_report'])f.copyFileSync('../report/'+n+'.pdf','public/'+n+'.pdf')\"",
+    "predev": "node -e \"const f=require('fs');for(const n of ['report','technical_report'])f.copyFileSync('../report/'+n+'.pdf','public/'+n+'.pdf')\""
   },
   "devDependencies": {
     "vite": "^8.3.6"

@@ -1,4 +1,5 @@
-"""report.md -> report.tex (xelatex), used to render report/report.pdf.
+"""report.md or technical_report.md -> a .tex file (xelatex), used to render report/report.pdf and
+report/technical_report.pdf.
 
 Usage: python report/tools/report2tex.py report/report.md <out.tex> <absolute path of report/>; then xelatex twice.
 Needs Times New Roman (ttf-mscorefonts-installer on Linux).

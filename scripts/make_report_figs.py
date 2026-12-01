@@ -42,7 +42,8 @@ FT = 0.3048006096                     # metres per US survey foot (EPSG:2272)
 TEXT_IN = 6.5                         # text width of the report, inches
 WIDTH = {"story_schematic": 0.72, "split_map": 0.5, "method_flow": 1.0, "height_example": 1.0,
          "round2_scatter": 0.45, "rq2_maps_250m": 1.0, "rq2_when_transit_income": 0.95,
-         "rq3_time_to_detection": 0.6, "street_map": 0.6}
+         "rq3_time_to_detection": 0.6, "street_map": 0.6,
+         "story_square": 0.7, "story_street": 0.8, "story_city": 1.0}
 INK, GREY, LIGHT = "#1d2730", "#5b6770", "#c9d3dd"
 BLUE, RED, GREEN = "#1f5f8b", "#d1495b", "#2a9d8f"
 LAND = "#ece8df"
@@ -345,9 +346,76 @@ def street_map():
     print("  street map:", len(pts), "buildings,", len(hot), "cells")
 
 
+# ---------- Story report: one square in two springs, one row of houses from the street, the city in three panels ----------
+SITE = ROOT / "web/public/data"
+
+
+def story_square():
+    """Aerial photographs of one 256 m square (the site's scene s3, north up) in 2018 and 2025."""
+    from PIL import Image
+    fig, axes = figure("story_square", 2.3, ncols=2)
+    for ax, year, s in zip(axes, (2018, 2025), "ab"):
+        im = Image.open(SITE / f"scenes/s3/photo_{year}.webp").convert("RGB")
+        ax.imshow(im)
+        ax.set_axis_off()
+        letter(ax, s, y=1.01)
+    ax, px = axes[1], 1024 / 256                       # pixels per metre
+    xr, yb, L = 1024 - 50, 1024 - 60, 50 * px
+    box_ = Rectangle((xr - L - 34, yb - 250), L + 68, 290, fc="white", ec="none", alpha=0.85, zorder=5)
+    ax.add_patch(box_)
+    ax.plot([xr - L, xr], [yb, yb], color=INK, lw=1.0, solid_capstyle="butt", zorder=6)
+    ax.text(xr - L / 2, yb - 14, "50 m", ha="center", va="bottom", zorder=6)
+    ax.annotate("", xy=(xr - L / 2, yb - 200), xytext=(xr - L / 2, yb - 95), zorder=6,
+                arrowprops={"arrowstyle": "-|>", "color": INK, "lw": 1.0, "shrinkA": 0, "shrinkB": 0})
+    ax.text(xr - L / 2, yb - 200, "N", ha="center", va="bottom", zorder=6)
+    save(fig, "story_square")
+
+
+def story_street():
+    """One row of houses in three street-level photographs (the stylised pictures published on the site)."""
+    from PIL import Image
+    fig, axes = figure("story_street", 1.83, ncols=3)
+    for ax, year, s in zip(axes, (2016, 2018, 2019), "abc"):
+        ax.imshow(Image.open(SITE / f"street/a_{year}.webp").convert("RGB"))
+        ax.set_axis_off()
+        letter(ax, s, y=1.01)
+    save(fig, "story_street")
+
+
+def story_city():
+    """(a) new construction by year, (b) by distance to rail, (c) both kinds of growth by income."""
+    from matplotlib.patches import Patch
+    yr = pd.read_csv(S7 / "rq2_yearly_new_shared_units.csv")
+    rb = pd.read_csv(S7 / "rq2_rates_by_rail_distance.csv")
+    q = pd.read_csv(S7 / "rq2_rates_by_income.csv")
+    q = q[q.by == "baseline income 2015–19"]
+    fig, a = figure("story_city", 2.15, ncols=3, sharey=True)
+    years = {2019: "2019", 2020: "2020", 2022: "2021\n–22", 2023: "2023", 2024: "2024", 2025: "2025"}
+    a[0].bar([years[y] for y in yr.year], yr.per_1000_per_year, color=[BLUE if m else LIGHT for m in yr.source == "model"], width=0.7)
+    a[0].legend(handles=[Patch(color=BLUE, label="Model estimate"), Patch(color=LIGHT, label="LiDAR minus model")], loc="upper right")
+    a[0].set(xlabel="Year", ylabel="Per 1,000 units per year", ylim=(0, 3.0))
+    x = np.arange(len(BANDS))
+    for k, (p, c) in enumerate((("2018–2022", BLUE), ("2022–2025", GREEN))):
+        d = rb[rb.period == p].set_index("rail_band").reindex(BANDS)
+        a[1].bar(x + (k - 0.5) * 0.38, d["new_per_1000_per_year"], 0.38, color=c, label=p)
+    a[1].set_xticks(x, ["Under\n400", "400 to\n800", "800 to\n1,600", "Over\n1,600"])
+    a[1].set(xlabel="Distance to a rail stop (m)")
+    a[1].legend(loc="upper right")
+    for k, (e, name, c) in enumerate((("new", "New construction", BLUE), ("popup", "Pop-ups", RED))):
+        a[2].bar(np.arange(5) + (k - 0.5) * 0.38, q[f"{e}_per_1000_per_year"], 0.38, color=c, label=name)
+    a[2].set_xticks(np.arange(5), ["Q1", "Q2", "Q3", "Q4", "Q5"])
+    a[2].set(xlabel="Income quintile of block groups")
+    a[2].legend(loc="upper right")
+    for ax, s in zip(a, "abc"):
+        ax.grid(axis="x", visible=False)
+        letter(ax, s, x=0.0, y=1.03)
+    save(fig, "story_city")
+
+
 FIGS = {"schematic": story_schematic, "split_map": split_map, "method_flow": method_flow, "height_example": height_example,
         "round2_scatter": round2_scatter, "rq2_maps_250m": rq2_maps_250m, "rq2_when_transit_income": rq2_when_transit_income,
-        "rq3_time_to_detection": rq3_time_to_detection, "street_map": street_map}
+        "rq3_time_to_detection": rq3_time_to_detection, "street_map": street_map,
+        "story_square": story_square, "story_street": story_street, "story_city": story_city}
 
 if __name__ == "__main__":
     for name in sys.argv[1:] or FIGS:

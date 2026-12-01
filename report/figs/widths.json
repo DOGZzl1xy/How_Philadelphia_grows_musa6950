@@ -7,5 +7,8 @@
  "rq2_maps_250m": 1.0,
  "rq2_when_transit_income": 0.95,
  "rq3_time_to_detection": 0.6,
- "street_map": 0.6
+ "street_map": 0.6,
+ "story_square": 0.7,
+ "story_street": 0.8,
+ "story_city": 1.0
 }

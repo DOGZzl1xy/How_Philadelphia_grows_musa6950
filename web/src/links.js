@@ -5,6 +5,7 @@ export const LINKS = {
   method: "/method",
   dataCode: "/data-code",
   report: "/report.pdf",
+  technical: "/technical_report.pdf",
   github: "https://github.com/DOGZzl1xy/How_Philadelphia_grows_musa6950",
 };
 

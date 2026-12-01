@@ -3,5 +3,6 @@ dist/
 public/data/
 .wrangler/
 public/report.pdf
+public/technical_report.pdf
 .dev.vars
 tests/agent/*.out.txt
