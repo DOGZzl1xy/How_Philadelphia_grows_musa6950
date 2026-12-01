@@ -36,7 +36,7 @@ export const steps = [
            <p>Building inside the existing city puts homes where the streets, transit, and pipes already are. It is
            also contested, and City Council has limited added floors in parts of the city.</p>
            <p>Yet the city's records cannot say what was built, because a permit records what an owner intends.</p>
-           <p>Where does Philadelphia grow, how much, and when?</p>`,
+           <p><span class="hl strong">Where does Philadelphia grow, how much, and when?</span></p>`,
   },
 
   // ---------- act 2: three ways of looking ----------
