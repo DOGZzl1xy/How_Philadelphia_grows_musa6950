@@ -19,15 +19,15 @@ export const steps = [
     stage: { scene: "s3", year: 2018, lapse: [2018, 2019, 2020, 2022, 2023, 2024, 2025], every: 1000 },
     html: `<h2>A city that grows one lot at a time</h2>
            <p>Philadelphia rarely grows in towers. It grows in two small ways. A vacant lot becomes a rowhouse, or a
-           two-storey house gains a third floor.</p>
-           <p>This quarter-kilometre square is shown spring after spring, from 2018 to 2025.</p>`,
+           two-storey house gains a third floor.</p>`,
   },
   {
     act: 1,
     stage: { scene: "s3", year: 2025, iso: "2025_new", count: true },
     html: `<h2>Where it grew</h2>
+           <p>This quarter-kilometre square added</p>
            <span class="num" data-count="scene:total">0</span>
-           <p>buildings rose in this square between 2018 and 2025.</p>`,
+           <p>buildings between 2018 and 2025.</p>`,
   },
   {
     act: 1,
@@ -86,8 +86,8 @@ export const steps = [
   {
     act: 3,
     stage: { scene: "s2", year: 2020, chart: "data" },
-    html: `<h2>Taught by LiDAR, not by hand</h2>
-           <div class="facts"><div><b>10,559</b>examples</div><div><b>6</b>LiDAR periods</div><div><b>37</b>ZIP codes</div></div>
+    html: `<h2>Taught by LiDAR</h2>
+           <div class="facts two"><div><b>10,559</b>examples</div><div><b>0</b>labelled by hand</div><div><b>6</b>LiDAR periods</div><div><b>37</b>ZIP codes</div></div>
            <p>Every pair of LiDAR flights shows which buildings grew in between. Six such pairs, from 2010 to 2022,
            became the lessons, and nobody labelled a building by hand.</p>
            <p>Eight ZIP codes and the 2022–2025 period were sealed for the final test.</p>`,
@@ -99,9 +99,10 @@ export const steps = [
     stage: { scene: "s2", year: 2025, chart: "scatter" },
     html: `<h2>How well it sees new buildings</h2>
            <p>The sealed ZIP codes and years stayed closed until the model was finished. Then it was tested once.</p>
+           <p>Counted in 250 m blocks, the model's new buildings match LiDAR with a correlation of</p>
            <span class="num">0.96</span>
-           <p>correlation with LiDAR when new buildings are counted in 250 m blocks; the model finds 12% fewer than
-           LiDAR. It is reliable for blocks and neighbourhoods, though not for single houses.</p>`,
+           <p>The model finds 12% fewer than LiDAR. It is reliable for blocks and neighbourhoods, though not for
+           single houses.</p>`,
   },
   {
     act: 4,
@@ -125,16 +126,16 @@ export const steps = [
     act: 4,
     stage: { scene: "s2", year: 2025, chart: "wall" },
     html: `<h2>House after house</h2>
-           <p>Twenty-five of the houses found this way. Each one turns from the last photograph before the change to
-           the latest one.</p>
-           <p>Some gained a single floor on the old walls. Others were torn down and came back taller.</p>`,
+           <p>Each house turns from the last photograph before the change to the latest one.</p>
+           <p>Some gained a single floor on the old walls. Others were torn down and came back taller. Either way,
+           the house front shows a row of windows that was not there before.</p>`,
   },
   {
     act: 4,
     stage: { scene: "s2", year: 2025, chart: "streetmap" },
     html: `<h2>Found from the street</h2>
            <span class="num">1,950</span>
-           <p>houses seen taller between 2018 and 2025. In a sample checked by hand, about four in five are added
+           <p>houses seen taller between 2018 and 2025. The model found that about four in five are added
            floors or taller rebuilds, and nearly all the rest are new buildings.</p>`,
   },
 

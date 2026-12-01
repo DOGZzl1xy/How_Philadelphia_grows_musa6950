@@ -60,6 +60,7 @@ body.jump #frame, body.jump #frame > #zoom { transition: none; }
 #chart.rail .stations { opacity: 1; }
 
 .facts { display: flex; flex-wrap: wrap; gap: .5rem 2.2rem; margin: .4em 0 1.1em; }
+.facts.two { display: grid; grid-template-columns: max-content max-content; }
 .facts div { font-size: calc(15 * var(--u)); color: var(--ink-2); line-height: 1.3; }
 .facts b { display: block; font-family: var(--display); font-weight: 600; font-size: clamp(30px, 3vw, calc(46 * var(--u))); color: var(--ink); letter-spacing: -.02em; }
 
