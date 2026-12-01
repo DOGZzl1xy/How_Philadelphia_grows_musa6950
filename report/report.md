@@ -6,13 +6,13 @@
 
 ## Abstract
 
-Philadelphia grows one lot at a time, through new rowhouses on vacant lots and added stories on existing houses, and
+Philadelphia grows one lot at a time, through new rowhouses on vacant lots and added stories on existing houses, yet
 no record shows where and when this growth occurs. This study lets the city's rare LiDAR flights teach a model to
 read growth from the aerial photographs taken every spring. In a sealed test, the model's counts of new construction
-reach a correlation of 0.96 with LiDAR counts. Added stories
-cannot be seen from above, and street-level photographs read by a vision-language model identify 1,950 buildings that
-became taller. Construction peaked in 2020 and then slowed, and 94% of it stands in one tenth of the residential
-city, almost all within 1.6 km of a rail stop.
+reach a correlation of 0.96 with LiDAR counts. Because
+added stories cannot be seen from above, street-level photographs were read by a vision-language model, which
+identified 1,950 buildings that became taller. Construction peaked in 2020 and then slowed. One tenth of the
+residential city contains 94% of it, almost all within 1.6 km of a rail stop.
 
 **Keywords:** gentle densification, LiDAR, aerial imagery, change detection, street-level imagery
 
@@ -22,7 +22,7 @@ city, almost all within 1.6 km of a rail stop.
 
 Philadelphia rarely grows in towers. It grows in two small ways. A vacant lot becomes a rowhouse, or a two-story
 rowhouse gains a third story, a change known locally as a pop-up. Planners call this gentle densification. Figure 1
-shows one 256 m square in the spring of 2018 and in the spring of 2025. Between the two photographs, 60 new
+shows one 256 m square in spring 2018 and spring 2025. Between the two photographs, 60 new
 buildings rose on its vacant lots.
 
 ![One square in 2018 and 2025](figs/story_square.png)
@@ -48,7 +48,7 @@ photographs taken from cars show every story of a house front [5], but only on t
 only every few years.
 
 The idea of this study is to let the rare and accurate source teach the frequent one. The LiDAR flights show which
-buildings grew between them, and a model learns from these examples to recognize growth in a pair of aerial
+buildings grew between flights, and a model learns from these examples to recognize growth in a pair of aerial
 photographs. Once trained, the model compares each new spring of imagery with the most recent flight and dates the
 construction in between.
 
@@ -62,13 +62,13 @@ labels, and no training label was made by hand.
 
 The model starts from DINOv3, a vision foundation model that Meta pretrained on 493 million satellite images [6]. For each 128 m window it receives the aerial photograph of a LiDAR year, the height that LiDAR measured in that year,
 and the photograph of a later spring. It then estimates for every unit whether the unit has grown and whether the
-growth is a pop-up. Training used 10,559 examples in 37 ZIP codes, from six pairs of LiDAR flights between 2010 and 2022 that include the earlier flights of 2010 and 2015. The model was tested in eight ZIP codes drawn at random and in the entire 2022–2025 period, which were sealed before training.
+growth is a pop-up. Training used 10,559 examples in 37 ZIP codes, from six pairs of LiDAR flights that reach back to the earlier surveys of 2010 and 2015 and end in 2022. The model was tested in eight ZIP codes drawn at random and in the entire 2022–2025 period, which were sealed before training.
 
 ## One test, two answers
 
 Table 1 gives the result of the sealed test. For new construction, the model's counts per 250 m cell correlate with
 the LiDAR counts at 0.96, and the model finds 12% fewer buildings than LiDAR. Precision and recall for single units
-are about 70%, so results are reported for cells and neighborhoods and not for single houses. This accuracy is
+are about 70%, so results are reported for cells and neighborhoods rather than for single houses. This accuracy is
 sufficient to date new construction in 2019, 2020, 2023 and 2024, years without a flight.
 
 *Table 1. Sealed test in eight ZIP codes for the 2022–2025 period.*
@@ -99,15 +99,15 @@ The search began with candidates. A unit became a candidate if the aerial model 
 held a permit for an addition or new development [7]. For each of the 23,819 candidates, the dated photographs taken
 nearest the lot were read together by Gemini, a vision-language model [8, 9], which reported whether the building
 became taller and between which two photographs the change occurred. Photographs from both before and after the
-change existed for 16,738 candidates, and among these the model marked 1,950 buildings as taller, which Figure 4
-shows. In a blind manual
+change existed for 16,738 candidates, and among these the model marked 1,950 buildings as taller. Figure 4
+maps these buildings. In a blind manual
 check of 58 marked buildings, 47 were added stories or taller replacement buildings, 10 were new buildings on vacant
 lots and 1 was incorrect.
 
 Street-level photographs identify individual buildings, but they cannot count them reliably. In the sealed ZIP codes their counts per
 250 m cell reach a correlation of 0.54 with LiDAR. About four in ten candidates there lack a photograph on one side
 of the change, and an addition set back from the facade is hidden from the street. Totals of pop-ups are therefore
-taken from LiDAR, and the street supplies the individual houses.
+taken from LiDAR, and the street-level photographs identify the individual houses.
 
 ![Buildings seen taller from the street](figs/street_map.png)
 
@@ -118,12 +118,12 @@ taken from LiDAR, and the street supplies the individual houses.
 With photographs filling the years between flights, the timing of growth becomes visible. As Figure 5a shows,
 construction peaked in 2020 at 2.30 new buildings per 1,000 units per year, and from 2023 to 2025 it ran at about
 half that rate. Between the periods 2018–2022 and 2022–2025, the annual rate measured by LiDAR fell by 26% for new
-construction and by 33% for pop-ups. At 123 m² of new floor area per home, the average of the permits that state a number of homes, new construction added the equivalent of about 10,400 homes in the first period and 6,800 in the second. The slowdown coincides with the pandemic, with higher interest rates from 2022, and
-with the reduction of the ten-year tax abatement for new homes at the start of 2022 [10].
+construction and by 33% for pop-ups. At 123 m² of new floor area per home, the average among permits that report the number of homes, new construction added the equivalent of about 10,400 homes in the first period and 6,800 in the second. The slowdown coincides with the pandemic, with the reduction of the ten-year tax abatement for new homes at the
+start of 2022 [10], and with the rise in interest rates during the same year.
 
 ![When, where and for whom](figs/story_city.png)
 
-*Figure 5. Annual rates per 1,000 units. (a) New construction by year. No imagery exists for 2021, and the rates for 2021–22 and 2025 are the LiDAR count of the period minus the model estimates of its other years. (b) New construction by distance to the nearest rail stop. (c) New construction and pop-ups from 2018 to 2025 by income quintile of block groups, from the lowest incomes in Q1 to the highest in Q5.*
+*Figure 5. Annual rates per 1,000 units. (a) New construction by year. No imagery exists for 2021, and the rates for 2021–22 and 2025 are the LiDAR count of the period minus the model estimates for the other years of that period. (b) New construction by distance to the nearest rail stop. (c) New construction and pop-ups from 2018 to 2025 by income quintile of block groups, from the lowest incomes in Q1 to the highest in Q5.*
 
 Growth is concentrated, as Figure 6 shows. Only 15% of the 250 m cells recorded any change, and one tenth of the
 cells contains 94% of new construction and 90% of pop-ups. The largest clusters lie north of Center City and in South
@@ -144,11 +144,11 @@ is consistent with gentrification pressure.
 
 ## What the permits record
 
-The same record can be set against the permits. Of the new-construction permits issued from 2018 to 2020, 61% had
+The same record can be compared with the building permits. Of the new-construction permits issued from 2018 to 2020, 61% had
 produced a visible building by 2025. About half of the permits issued in 2018 and 2019 showed construction within
 one year. For the permits issued in 2021, when developers filed a record number of applications ahead of the change
 in the tax abatement [10], that share was 27%. In the opposite direction, 3.6% of new construction in 2018–2022 and
-6.8% in 2022–2025 stood on a parcel with no related permit. The permit record therefore describes intentions. It runs ahead of construction, includes projects that have not been built, and misses a small share of what is built.
+6.8% in 2022–2025 was built on parcels with no matching permit. The permit record therefore describes intentions. It runs ahead of construction, includes projects that have not been built, and misses a small share of what is built.
 
 ## Conclusion
 
