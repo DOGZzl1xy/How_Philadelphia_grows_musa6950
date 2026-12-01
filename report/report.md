@@ -9,13 +9,12 @@
 Philadelphia grows one lot at a time, through new rowhouses on vacant lots and added stories on existing houses, and
 no record shows where and when this growth occurs. This study lets the city's rare LiDAR flights teach a model to
 read growth from the aerial photographs taken every spring. In a sealed test, the model's counts of new construction
-reach a correlation of 0.96 with LiDAR counts, so annual imagery can date construction between flights. Added stories
+reach a correlation of 0.96 with LiDAR counts. Added stories
 cannot be seen from above, and street-level photographs read by a vision-language model identify 1,950 buildings that
 became taller. Construction peaked in 2020 and then slowed, and 94% of it stands in one tenth of the residential
 city, almost all within 1.6 km of a rail stop.
 
-**Keywords:** gentle densification, LiDAR, aerial imagery, change detection, street-level imagery, building permits,
-Philadelphia
+**Keywords:** gentle densification, LiDAR, aerial imagery, change detection, street-level imagery
 
 ---
 
@@ -30,11 +29,11 @@ buildings rose on its vacant lots.
 
 *Figure 1. One 256 m square of Philadelphia in the aerial photographs of (a) spring 2018 and (b) spring 2025.*
 
-This growth is among the most sustainable ways for a region to add homes. Housing built inside the existing city
+This growth is among the most sustainable ways for a region to add homes [1]. Housing built inside the existing city
 reuses its streets, transit and utilities, avoids the development of greenfield land, and places residents where
-travel and energy use per person are lowest [1]. It is also contested. Pop-ups change the roofline of a rowhouse
+travel and energy use per person are lowest [2]. It is also contested. Pop-ups change the roofline of a rowhouse
 block, and City Council has restricted them in parts of the city, including the Brewerytown and Sharswood
-neighborhoods [2].
+neighborhoods [3].
 
 Despite this attention, no record shows what was actually built. A building permit records an application and not a
 structure. Some permitted projects are never built, and some construction proceeds without a permit. This study
@@ -43,16 +42,15 @@ therefore asks where Philadelphia grows, how much, and when.
 ## Three ways to see a city
 
 The city can be observed in three ways, and each of them misses something. A laser scanner flown over the city,
-known as LiDAR, measures the height of every roof directly. It is expensive, and during the study period Philadelphia flew it only in 2018, 2022 and 2025 [3]. Aerial photographs are taken every spring at a resolution of about 0.23 m, which is
+known as LiDAR, measures the height of every roof directly. It is expensive, and during the study period Philadelphia flew it only in 2018, 2022 and 2025 [4]. Aerial photographs are taken every spring at a resolution of about 0.23 m, which is
 sharp enough to show a single rowhouse, but a photograph taken from directly above contains no height. Street-level
-photographs taken from cars show every story of a house front [4], but only on the streets that were driven, and
+photographs taken from cars show every story of a house front [5], but only on the streets that were driven, and
 only every few years.
 
 The idea of this study is to let the rare and accurate source teach the frequent one. The LiDAR flights show which
 buildings grew between them, and a model learns from these examples to recognize growth in a pair of aerial
 photographs. Once trained, the model compares each new spring of imagery with the most recent flight and dates the
-construction in between. The same strategy has been applied to trees, where a model supervised by LiDAR estimates
-canopy height from imagery alone [5].
+construction in between.
 
 ## Teaching photographs to see growth
 
@@ -64,11 +62,7 @@ labels, and no training label was made by hand.
 
 The model starts from DINOv3, a vision foundation model that Meta pretrained on 493 million satellite images [6]. For each 128 m window it receives the aerial photograph of a LiDAR year, the height that LiDAR measured in that year,
 and the photograph of a later spring. It then estimates for every unit whether the unit has grown and whether the
-growth is a pop-up. Training used 10,559 examples in 37 ZIP codes, from six pairs of LiDAR flights between 2010 and 2022 that include the earlier flights of 2010 and 2015.
-
-The test was fixed before training. Eight ZIP codes drawn at random and the entire 2022–2025 period were sealed, so
-that the model was tested on places and years absent from training. The model's estimates were to be used between
-flights only where its counts per 250 m cell reached a correlation of at least 0.8 with the LiDAR counts.
+growth is a pop-up. Training used 10,559 examples in 37 ZIP codes, from six pairs of LiDAR flights between 2010 and 2022 that include the earlier flights of 2010 and 2015. The model was tested in eight ZIP codes drawn at random and in the entire 2022–2025 period, which were sealed before training.
 
 ## One test, two answers
 
@@ -158,11 +152,11 @@ in the tax abatement [10], that share was 27%. In the opposite direction, 3.6% o
 
 ## Conclusion
 
-Three instruments together give Philadelphia a record of its own growth. LiDAR measures height every few years, and aerial photographs, taught by LiDAR, date new construction every spring without new labels. Street-level photographs identify added stories one building at a time. The record shows a city that
-densifies near rail and on the vacant lots of its core, at a slowing pace and within a small share of its area.
-Pop-ups, the subject of the height restrictions, concentrate in higher-income neighborhoods, whereas new
-construction concentrates where incomes are low and rising. New buildings can be observed from above, whereas added
-stories have to be found from the street.
+Three instruments together give Philadelphia a record of its own growth. LiDAR measures height every few years, and aerial photographs, taught by LiDAR, date new construction every spring without new labels. Street-level photographs identify added stories one building at a time. New buildings can be observed from above,
+whereas added stories have to be found from the street. The record shows a city that densifies near rail and on the
+vacant lots of its core, at a slowing pace and within a small share of its area. Pop-ups, the subject of the height
+restrictions, concentrate in higher-income neighborhoods, whereas new construction concentrates where incomes are low
+and rising.
 
 ## Data and code availability
 
@@ -174,11 +168,11 @@ The DINOv3 weights are released by Meta under the DINOv3 License and are availab
 
 ## References
 
-1. Ewing, R., Cervero, R. (2010). Travel and the built environment: A meta-analysis. *Journal of the American Planning Association*, 76(3), 265–294.
-2. City of Philadelphia (2023). Bill No. 230574, Brewerytown–Sharswood overlay district.
-3. PASDA. Philadelphia LiDAR and aerial photography, 2010–2025.
-4. Google. Street View imagery of Philadelphia, 2007–2026.
-5. Tolan, J., et al. (2024). Very high resolution canopy height maps from RGB imagery using self-supervised vision transformer and convolutional decoder trained on aerial lidar. *Remote Sensing of Environment*, 300, 113888.
+1. Lwasa, S., Seto, K. C., et al. (2022). Urban systems and other settlements. In *Climate Change 2022: Mitigation of Climate Change. Contribution of Working Group III to the Sixth Assessment Report of the Intergovernmental Panel on Climate Change*. Cambridge University Press. https://doi.org/10.1017/9781009157926.010
+2. Ewing, R., Cervero, R. (2010). Travel and the built environment: A meta-analysis. *Journal of the American Planning Association*, 76(3), 265–294.
+3. City of Philadelphia (2023). Bill No. 230574, Brewerytown–Sharswood overlay district.
+4. PASDA. Philadelphia LiDAR and aerial photography, 2010–2025.
+5. Google. Street View imagery of Philadelphia, 2007–2026.
 6. Siméoni, O., et al. (2025). *DINOv3.* arXiv:2508.10104.
 7. City of Philadelphia. L&I permits, parcels, building footprints and zoning base districts, OpenDataPhilly.
 8. Google (2026). Gemini 3.8 Flash, vision-language model.

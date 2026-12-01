@@ -383,26 +383,33 @@ def story_street():
 
 
 def story_city():
-    """(a) new construction by year, (b) by distance to rail, (c) both kinds of growth by income."""
+    """(a) new construction by year, (b) by distance to rail, (c) both kinds of growth by income. Every bar carries
+    its value."""
     from matplotlib.patches import Patch
+
+    def values(ax, bars):
+        for b in bars:
+            ax.text(b.get_x() + b.get_width() / 2, b.get_height() + 0.05, f"{b.get_height():.2f}", ha="center",
+                    va="bottom", rotation=90)
     yr = pd.read_csv(S7 / "rq2_yearly_new_shared_units.csv")
     rb = pd.read_csv(S7 / "rq2_rates_by_rail_distance.csv")
     q = pd.read_csv(S7 / "rq2_rates_by_income.csv")
     q = q[q.by == "baseline income 2015–19"]
-    fig, a = figure("story_city", 2.15, ncols=3, sharey=True)
+    fig, a = figure("story_city", 2.35, ncols=3, sharey=True)
     years = {2019: "2019", 2020: "2020", 2022: "2021\n–22", 2023: "2023", 2024: "2024", 2025: "2025"}
-    a[0].bar([years[y] for y in yr.year], yr.per_1000_per_year, color=[BLUE if m else LIGHT for m in yr.source == "model"], width=0.7)
+    values(a[0], a[0].bar([years[y] for y in yr.year], yr.per_1000_per_year,
+                          color=[BLUE if m else LIGHT for m in yr.source == "model"], width=0.7))
     a[0].legend(handles=[Patch(color=BLUE, label="Model estimate"), Patch(color=LIGHT, label="LiDAR minus model")], loc="upper right")
-    a[0].set(xlabel="Year", ylabel="Per 1,000 units per year", ylim=(0, 3.0))
+    a[0].set(xlabel="Year", ylabel="Per 1,000 units per year", ylim=(0, 3.6), yticks=np.arange(0, 3.6, 0.5))
     x = np.arange(len(BANDS))
     for k, (p, c) in enumerate((("2018–2022", BLUE), ("2022–2025", GREEN))):
         d = rb[rb.period == p].set_index("rail_band").reindex(BANDS)
-        a[1].bar(x + (k - 0.5) * 0.38, d["new_per_1000_per_year"], 0.38, color=c, label=p)
+        values(a[1], a[1].bar(x + (k - 0.5) * 0.38, d["new_per_1000_per_year"], 0.38, color=c, label=p))
     a[1].set_xticks(x, ["Under\n400", "400 to\n800", "800 to\n1,600", "Over\n1,600"])
     a[1].set(xlabel="Distance to a rail stop (m)")
     a[1].legend(loc="upper right")
     for k, (e, name, c) in enumerate((("new", "New construction", BLUE), ("popup", "Pop-ups", RED))):
-        a[2].bar(np.arange(5) + (k - 0.5) * 0.38, q[f"{e}_per_1000_per_year"], 0.38, color=c, label=name)
+        values(a[2], a[2].bar(np.arange(5) + (k - 0.5) * 0.38, q[f"{e}_per_1000_per_year"], 0.38, color=c, label=name))
     a[2].set_xticks(np.arange(5), ["Q1", "Q2", "Q3", "Q4", "Q5"])
     a[2].set(xlabel="Income quintile of block groups")
     a[2].legend(loc="upper right")
